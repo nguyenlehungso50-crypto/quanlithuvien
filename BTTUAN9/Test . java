@@ -1,0 +1,153 @@
+package BTTUAN9;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Test {
+    private static final ArrayList<Sach> danhSach = new ArrayList<>();
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int chon;
+        do {
+            hienThiMenu();
+            chon = docSoNguyen(sc, "Chọn chức năng: ");
+            switch (chon) {
+                case 1:
+                    nhapDanhSach(sc);
+                    break;
+                case 2:
+                    xuatDanhSach();
+                    break;
+                case 3:
+                    tinhTongThanhTien();
+                    break;
+                case 4:
+                    tinhTrungBinhDonGiaSachThamKhao();
+                    break;
+                case 5:
+                    xuatSachGiaoKhoaTheoNXB(sc);
+                    break;
+                case 6:
+                    themDuLieuMau();
+                    break;
+                case 0:
+                    System.out.println("Kết thúc chương trình.");
+                    break;
+                default:
+                    System.out.println("Chức năng không hợp lệ!");
+            }
+        } while (chon != 0);
+        sc.close();
+    }
+
+    private static void hienThiMenu() {
+        System.out.println("\n===== QUẢN LÝ SÁCH THƯ VIỆN =====");
+        System.out.println("1. Nhập danh sách sách");
+        System.out.println("2. Xuất danh sách sách");
+        System.out.println("3. Tính tổng thành tiền cho từng loại");
+        System.out.println("4. Tính trung bình cộng đơn giá sách tham khảo");
+        System.out.println("5. Xuất sách giáo khoa của nhà xuất bản X");
+        System.out.println("6. Thêm dữ liệu mẫu");
+        System.out.println("0. Thoát");
+    }
+
+    private static int docSoNguyen(Scanner sc, String thongBao) {
+        while (true) {
+            System.out.print(thongBao);
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Vui lòng nhập một số nguyên.");
+            }
+        }
+    }
+
+    // Nhập danh sách các loại sách
+    private static void nhapDanhSach(Scanner sc) {
+        int n = docSoNguyen(sc, "Nhập số lượng sách cần thêm: ");
+        for (int i = 1; i <= n; i++) {
+            System.out.println("\n--- Sách thứ " + i + " ---");
+            int loai;
+            do {
+                loai = docSoNguyen(sc, "Chọn loại (1: Sách giáo khoa, 2: Sách tham khảo): ");
+            } while (loai != 1 && loai != 2);
+
+            Sach s = (loai == 1) ? new SachGiaoKhoa() : new SachThamKhao();
+            s.nhap(sc);
+            danhSach.add(s);
+        }
+    }
+
+    // Xuất danh sách các loại sách
+    private static void xuatDanhSach() {
+        if (danhSach.isEmpty()) {
+            System.out.println("Danh sách rỗng.");
+            return;
+        }
+        System.out.println("\n===== DANH SÁCH SÁCH =====");
+        for (Sach s : danhSach) {
+            s.xuat();
+        }
+    }
+
+    // Tính tổng thành tiền cho từng loại
+    private static void tinhTongThanhTien() {
+        double tongGiaoKhoa = 0;
+        double tongThamKhao = 0;
+        for (Sach s : danhSach) {
+            if (s instanceof SachGiaoKhoa) {
+                tongGiaoKhoa += s.tinhThanhTien();
+            } else if (s instanceof SachThamKhao) {
+                tongThamKhao += s.tinhThanhTien();
+            }
+        }
+        System.out.println("Tổng thành tiền sách giáo khoa: " + String.format("%,.0f VNĐ", tongGiaoKhoa));
+        System.out.println("Tổng thành tiền sách tham khảo: " + String.format("%,.0f VNĐ", tongThamKhao));
+    }
+
+    // Tính trung bình cộng đơn giá của các sách tham khảo
+    private static void tinhTrungBinhDonGiaSachThamKhao() {
+        double tong = 0;
+        int dem = 0;
+        for (Sach s : danhSach) {
+            if (s instanceof SachThamKhao) {
+                tong += s.getDonGia();
+                dem++;
+            }
+        }
+        if (dem == 0) {
+            System.out.println("Chưa có sách tham khảo nào.");
+        } else {
+            System.out.println("Trung bình cộng đơn giá sách tham khảo: "
+                    + String.format("%,.0f VNĐ", tong / dem));
+        }
+    }
+
+    // Xuất các sách giáo khoa của nhà xuất bản X
+    private static void xuatSachGiaoKhoaTheoNXB(Scanner sc) {
+        System.out.print("Nhập tên nhà xuất bản X: ");
+        String x = sc.nextLine().trim();
+        boolean timThay = false;
+        for (Sach s : danhSach) {
+            if (s instanceof SachGiaoKhoa && s.getNhaXuatBan().equalsIgnoreCase(x)) {
+                s.xuat();
+                timThay = true;
+            }
+        }
+        if (!timThay) {
+            System.out.println("Không có sách giáo khoa nào của nhà xuất bản " + x);
+        }
+    }
+
+    // Dữ liệu mẫu để thử nhanh
+    private static void themDuLieuMau() {
+        danhSach.add(new SachGiaoKhoa("GK01", LocalDate.of(2026, 9, 1), 50000, 10, "Giáo Dục", SachGiaoKhoa.MOI));
+        danhSach.add(new SachGiaoKhoa("GK02", LocalDate.of(2026, 9, 5), 40000, 20, "Kim Đồng", SachGiaoKhoa.CU));
+        danhSach.add(new SachGiaoKhoa("GK03", LocalDate.of(2026, 10, 2), 60000, 5, "Giáo Dục", SachGiaoKhoa.CU));
+        danhSach.add(new SachThamKhao("TK01", LocalDate.of(2026, 10, 10), 120000, 4, "Trẻ", 20000));
+        danhSach.add(new SachThamKhao("TK02", LocalDate.of(2026, 11, 3), 90000, 6, "Tổng Hợp", 15000));
+        System.out.println("Đã thêm 5 sách mẫu.");
+    }
+}

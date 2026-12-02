@@ -1,0 +1,52 @@
+package BTTUAN9;
+
+import java.time.LocalDate;
+import java.util.Scanner;
+
+// Sách giáo khoa kế thừa lớp Sach
+public class SachGiaoKhoa extends Sach {
+    public static final String MOI = "Mới";
+    public static final String CU = "Cũ";
+
+    private String tinhTrang; // "Mới" hoặc "Cũ"
+
+    public SachGiaoKhoa() {
+    }
+
+    public SachGiaoKhoa(String maSach, LocalDate ngayNhap, double donGia, int soLuong,
+                        String nhaXuatBan, String tinhTrang) {
+        super(maSach, ngayNhap, donGia, soLuong, nhaXuatBan);
+        this.tinhTrang = tinhTrang;
+    }
+
+    public String getTinhTrang() { return tinhTrang; }
+    public void setTinhTrang(String tinhTrang) { this.tinhTrang = tinhTrang; }
+
+    // Mới: số lượng * đơn giá; Cũ: số lượng * đơn giá * 50%
+    @Override
+    public double tinhThanhTien() {
+        if (MOI.equals(tinhTrang)) {
+            return soLuong * donGia;
+        }
+        return soLuong * donGia * 0.5;
+    }
+
+    @Override
+    public void nhap(Scanner sc) {
+        super.nhap(sc);
+        int chon;
+        do {
+            chon = nhapSoNguyen(sc, "Nhập tình trạng (1: Mới, 2: Cũ): ");
+        } while (chon != 1 && chon != 2);
+        tinhTrang = (chon == 1) ? MOI : CU;
+    }
+
+    @Override
+    public void xuat() {
+        System.out.println("[SÁCH GIÁO KHOA]");
+        super.xuat();
+        System.out.println("Tình trạng  : " + tinhTrang);
+        System.out.println("Thành tiền  : " + dinhDangTien(tinhThanhTien()));
+        System.out.println("----------------------------");
+    }
+}
